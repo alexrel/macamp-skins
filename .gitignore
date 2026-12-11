@@ -1,0 +1,18 @@
+# Skin pictures: review and audit PNGs are made again by the scripts; only the README previews are kept
+*.png
+!skins/*/preview.png
+.*-export/
+
+# Build and audit output
+_staging*/
+build/
+__pycache__/
+
+# Internal: plans, reference pictures, audits against the classic originals
+/docs/
+skins/*/audit/
+
+# macOS, editors and local settings
+.DS_Store
+.claude/settings.local.json
+.openidea/

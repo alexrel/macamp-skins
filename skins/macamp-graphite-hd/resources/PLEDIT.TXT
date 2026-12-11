@@ -1,0 +1,6 @@
+[Text]
+Normal=#FFB224
+Current=#FFE3A3
+NormalBG=#0D0B07
+SelectedBG=#3D2B0E
+Font=Arial
