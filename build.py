@@ -26,6 +26,7 @@ SKINS = {
     "nucleo-nlog-hd": ("Nucleo_NLog_v102_.wsz", "Nucleo NLog Remaster HD"),
     "winamp5-classified-hd": ("Winamp5_Classified_v5.5.wsz", "Winamp 5 Classified Remaster HD"),
     "macamp-graphite-hd": ("base-2.91.wsz", "MacAmp Graphite"),  # our own skin: Base's places, the plug-in windows' look
+    "macos8-platinum-hd": ("os8_amp_v1_5.wsz", "OS8 AMP Remaster HD"),
 }
 
 

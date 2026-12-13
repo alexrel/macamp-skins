@@ -15,6 +15,9 @@ double-click the `.macampplugin` inside.
 |---|---|---|
 | <img src="skins/macamp-graphite-hd/preview.png" width="275" alt="MacAmp Graphite"> | MacAmp Graphite | MacAmp's own skin by AlexReL: Base 2.91's layout in the look of MacAmp's plug-in windows |
 | <img src="skins/base-2.91-hd/preview.png" width="275" alt="MacAmp Base 2.91 Remaster HD"> | MacAmp Base 2.91 Remaster HD | Winamp 2.91 base skin by Nullsoft; built into MacAmp as `<Base Skin HD>` |
+| <img src="skins/macos8-platinum-hd/preview.png" width="275" alt="OS8 AMP Remaster HD"> | OS8 AMP Remaster HD | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP: Mac OS 8 Platinum |
+
+MacAmp also opens classic `.wsz` skins as they are: many more are in the [Winamp Skin Museum](https://skins.webamp.org/).
 
 ## Building
 

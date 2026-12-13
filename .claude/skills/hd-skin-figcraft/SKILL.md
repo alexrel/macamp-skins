@@ -3,7 +3,7 @@ name: hd-skin-figcraft
 description: Remaster an existing classic Winamp or MacAmp skin as editable FigCraft vectors and Remaster HD MSZ sprite sheets. Use for a skin-by-skin redraw, a control-level design correction, or a Retina sprite-sheet audit.
 metadata:
   author: macamp
-  version: "4.7"
+  version: "4.8"
   category: design-automation
 ---
 
@@ -94,12 +94,38 @@ What follows the classic exactly, and what doesn't (lessons from Base 2.91):
 - **Window frames as on the playlist:** MAIN, EQMAIN, GEN, MB and VIDEO use the same symmetric bevel profile as
   PLEDIT, so sides, bottom and corners meet without steps. Don't redraw the classic one-sided "shadow" on the right and
   bottom: at 4× it reads as a broken frame. GEN/MB/VIDEO content gets a rim, dark on top and left, light on the right
-  and bottom.
+  and bottom. (Base 2.91. A skin whose classic bevel already joins cleanly, like OS8 AMP's Platinum frame, keeps it.)
 - **Pressed buttons:** the classic shifts the content by 1 px; at 4× a full 1 pt shift pushes labels out of the cap.
   Shift by 0.4–0.5 pt.
 - **EQ graph:** no fill behind the grid; all grid lines, the middle one included, in one colour and weight.
 - **Style stays the remaster's:** the drawing of buttons (ADD..MISC, LIST OPTS, menu buttons), the resize grip, the
   display panel. Check only that their places match.
+
+## Window frames: draw all pieces at once, then check every join
+
+A window frame is many sprites that MacAmp stacks and tiles: title corners and fills, side tiles, the short side
+ends of GEN, the bottom bar's left, fill and right parts, the shaded playlist's strip. Fixed one at a time they drift:
+a line one pixel off in the side tile becomes a step at every join, on every window (playlist, Library and every
+plug-in window through GEN, Video, Album Art).
+
+- **Cut every piece from one window.** Describe the frame once as a function of the distance to the window's edges
+  (outer line, bevel, face band, inner line, body, wells, grow box) and draw each piece as its slice of one virtual
+  window. The OS8 builder's `os8_px` / `os8_piece` is the example: it was measured on the classic playlist and matches
+  it pixel for pixel. Change the function, never one piece, and rebuild all pieces of all frame sheets together.
+- **Lines on the pixel grid.** A frame line, a well edge or a title-bar box at a half-pixel position (y + 2.5, a 1 px
+  stroke centred on an integer) blurs across two rows at 4×. Draw frame lines as whole pixels; keep fractional
+  geometry for shapes inside (the apple, button caps, icons).
+- **Sprites that sit on an edge carry it.** MONOSTER, the PLEDIT boxes and similar overlays must contain the edge they
+  cover (the classic MONOSTER has the display's white bottom row and right column); check them composited on MAIN.
+- **Check the joins after each build** with [seam_check.py](scripts/seam_check.py): it assembles the playlist, GEN
+  and VIDEO windows from the sheets the way MacAmp lays them out, at three sizes, and lists the places where a line
+  stops exactly at a join. Run it on the classic too: single steps where a well's white edge starts at its corner
+  pixel are the bevel, and the classic has them as well. Then look at the saved windows' edges and corners.
+
+```bash
+python3 scripts/seam_check.py <build>/4x 4 /tmp/seams          # HD sheets
+python3 scripts/seam_check.py <build>/original/_decoded 1 /tmp/seams-classic
+```
 
 Never import into the author's open FigCraft tab by accident: `file.new` doesn't switch tabs. Import scratch frames
 off-canvas and delete them by id, or check `document.inspect` first. If something landed in the wrong document,
