@@ -51,7 +51,6 @@ them.
 ```
 skins/<skin>/        build_*_in_figcraft.py (the builder), <Title>.figcraft, resources/ (TXT/CUR/XML into the archive),
                      audit/FINDINGS.md (local), <Title>.msz, preview.png (README)
-skins/liquid-glass-shared/  build_liquid_glass.py: draws both Liquid Glass skins as SVG (Pillow + resvg, no FigCraft)
 build.py             python3 build.py <staging dir> <skin>: a fresh FigCraft document + .msz in <staging>/<skin>
 build_pack.py        the "MacAmp HD Skins" pack: build/plugins/<Name>.macampplugin and build/<Name>.zip
 .claude/skills/      hd-skin-figcraft (audit_overlay.py, inspect_wsz.py, verify_hd_skin.py), winamp-reference
@@ -74,7 +73,6 @@ _staging*/           build and audit output (gitignored)
 |---|---|---|
 | `macamp-graphite-hd` | done; the user wants no more changes | in README |
 | `base-2.91-hd` | done | in README |
-| `liquid-glass-light-hd`, `liquid-glass-dark-hd` | original design, no classic to audit against | in README |
 | `winamp5-classified-hd` | in progress: audit exists, item 1 fixed | Winamp5 Classified v5.5 by Sven Kistner, Zarko Jovic, GuidoD and Wildrose-Wally |
 | `nucleo-nlog-hd` | in progress: no audit yet | Nucleo N-Log v1.02 by Nucleo (Hungary) |
 | `macos8-platinum-hd` | later: needs a single 4× `.msz` (2× and 3× today); its builder still writes to old scratch paths | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP |
