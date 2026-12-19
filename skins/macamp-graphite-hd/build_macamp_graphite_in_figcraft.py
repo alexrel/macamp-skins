@@ -112,8 +112,8 @@ def pl_piece(x, y, w, h, *, corner=None, edge=None, rail=False):
     if right and not top and not bottom:
         out.append(vline(0, 0, h, "#5a616b", 0.5, 0.35))
     out.append(frame_lines(w, h, top=top, bottom=bottom, left=left, right=right, title=top))
-    if rail:  # the scroll groove, as in Base
-        out += ['<rect x="5" width="8" height="29" fill="url(#groove)"/>', vline(5, 0, 29, "#000000", 0.6, 0.6), vline(12.5, 0, 29, "#4a515b", 0.5, 0.6)]
+    if rail:  # the scroll groove, flat as in Base: the tile repeats down the window, a gradient would show steps
+        out += ['<rect x="5" width="8" height="29" fill="#0a0c0f"/>', vline(5, 0, 29, "#000000", 0.6, 0.6), vline(12.5, 0, 29, "#4a515b", 0.5, 0.6)]
     out.append("</g>")
     return "\n".join(out)
 
