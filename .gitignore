@@ -1,6 +1,7 @@
 # Skin pictures: review and audit PNGs are made again by the scripts; only the README previews are kept
 *.png
 !skins/*/preview.png
+!skins/float-hd/preview-*.png
 .*-export/
 
 # Build and audit output

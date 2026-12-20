@@ -1,0 +1,9 @@
+[Text]
+Normal=#D3E2F1
+Current=#65DDFF
+NormalBG=#0B1523
+SelectedBG=#114566
+MbFG=#D6F2FF
+MbBG=#0B1523
+Font=Helvetica Neue
+GenTitleY=5
