@@ -17,6 +17,11 @@ double-click the `.macampplugin` inside.
 | <img src="skins/base-2.91-hd/preview.png" width="275" alt="MacAmp Base 2.91 Remaster HD"> | MacAmp Base 2.91 Remaster HD | Winamp 2.91 base skin by Nullsoft; built into MacAmp as `<Base Skin HD>` |
 | <img src="skins/macos8-platinum-hd/preview.png" width="275" alt="OS8 AMP Remaster HD"> | OS8 AMP Remaster HD | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP: Mac OS 8 Platinum |
 
+More HD skins, in their own repositories:
+
+- [Liquid Glass for MacAmp](https://github.com/juanra/macamp-liquid-glass) by juanra: an original design after the glass
+  of macOS, light and dark, in 16 colours.
+
 MacAmp also opens classic `.wsz` skins as they are: many more are in the [Winamp Skin Museum](https://skins.webamp.org/).
 
 ## Building
