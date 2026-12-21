@@ -1,0 +1,9 @@
+[Text]
+Normal=#A28757
+Current=#56391D
+NormalBG=#F4D9A9
+SelectedBG=#E5C792
+Font=Arial
+mbBG=#F4D9A9	 
+mbFG=#A28757
+GenTitleY=6.5

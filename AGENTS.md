@@ -75,8 +75,8 @@ _staging*/           build and audit output (gitignored)
 | `macamp-graphite-hd` | done; the user wants no more changes | in README |
 | `base-2.91-hd` | done | in README |
 | `float-hd` | done | MacAmp Float Orbit and MacAmp Float Air, original MacAmp designs |
-| `winamp5-classified-hd` | in progress: audit exists, item 1 fixed | Winamp5 Classified v5.5 by Sven Kistner, Zarko Jovic, GuidoD and Wildrose-Wally |
-| `nucleo-nlog-hd` | in progress: no audit yet | Nucleo N-Log v1.02 by Nucleo (Hungary) |
+| `winamp5-classified-hd` | done | in README |
+| `nucleo-nlog-hd` | done | in README |
 | `macos8-platinum-hd` | later: needs a single 4× `.msz` (2× and 3× today); its builder still writes to old scratch paths | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP |
 
 Only finished skins are in git: the in-progress folders are listed in `.git/info/exclude` (local) and stay untracked.
