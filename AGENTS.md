@@ -54,7 +54,7 @@ skins/<skin>/        build_*_in_figcraft.py (the builder), <Title>.figcraft, res
 skins/float-hd/      Orbit and Air share source/ and resources/. Run zsh skins/float-hd/build.zsh for both in _staging-float/.
 build.py             python3 build.py <staging dir> <skin>: a fresh FigCraft document + .msz in <staging>/<skin>
 build_pack.py        the "MacAmp HD Skins" pack: build/plugins/<Name>.macampplugin and build/<Name>.zip
-.claude/skills/      hd-skin-figcraft (audit_overlay.py, inspect_wsz.py, verify_hd_skin.py), winamp-reference
+.claude/skills/      hd-skin-figcraft (audit_overlay.py, inspect_wsz.py, render_macamp.zsh, seam_check.py, verify_hd_skin.py), winamp-reference
 docs/                internal plan and reference pictures (gitignored)
 _staging*/           build and audit output (gitignored)
 ```
@@ -78,7 +78,7 @@ _staging*/           build and audit output (gitignored)
 | `winamp5-classified-hd` | done | in README |
 | `nucleo-nlog-hd` | done | in README |
 | `neox-hd` | done | Neo X by Tonny Hart |
-| `macos8-platinum-hd` | later: needs a single 4× `.msz` (2× and 3× today); its builder still writes to old scratch paths | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP |
+| `macos8-platinum-hd` | done | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP |
 
 Only finished skins are in git: the in-progress folders are listed in `.git/info/exclude` (local) and stay untracked.
 A skin is done only after its audit passes and the user has checked it; then remove its line from
@@ -86,8 +86,11 @@ A skin is done only after its audit passes and the user has checked it; then rem
 
 ## Working rules
 - The user writes in Russian; answer in Russian. README and code comments stay in English.
-- Per skin: run the audit, write `audit/FINDINGS.md`, show the list before fixing, then fix one sheet or one kind of
-  problem at a time with a before/after crop. Rebuild, `optipng` without `-strip`, `verify_hd_skin.py`.
+- For each skin, follow the [component checklist](.claude/skills/hd-skin-figcraft/references/COMPONENT-REVIEW.md#checklist-for-each-skin).
+  Record evidence and exceptions in `audit/FINDINGS.md`. Add recurring issues to the shared checklist as they arise.
+  For a delegated repair, report and fix one component family at a time. Rebuild, run `optipng` without `-strip`,
+  then `verify_hd_skin.py` and compare the original and HD MacAmp renders with `audit_overlay.py windows`.
+  Check each entry in `controls.md`, preserve before/after crops and disclose any untested states.
 - Talking an approach over is not a go-ahead: answer and wait.
 - Commits only when asked: one line `type(scope): summary`, few and big. The user pushes and publishes releases
   (each `.msz` and `MacAmp-HD-Skins.zip`) on GitHub by hand.

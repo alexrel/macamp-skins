@@ -8,6 +8,7 @@ Usage:
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import socket
@@ -37,6 +38,88 @@ MACAMP_SHEETS = {
     "NUMBERS", "NUMS_EX", "TEXT", "MONOSTER", "SHUFREP", "EQMAIN", "EQ_EX",
     "PLEDIT", "GEN", "GENEX", "MB", "VIDEO",
 }
+
+
+def eq_slice(sheet, scale, x, y, height):
+    """Apply the same magenta and cyan colour keys as SkinLoader."""
+    tile = sheet.crop((x*scale, y*scale, (x+113)*scale, (y+height)*scale)).convert("RGBA")
+    pixels = tile.load()
+    for j in range(tile.height):
+        for i in range(tile.width):
+            r, g, b, _ = pixels[i, j]
+            if (r >= 250 and g <= 5 and b >= 250) or (r <= 10 and (abs(g-198) <= 10 or g >= 245) and b >= 245):
+                pixels[i, j] = (0, 0, 0, 0)
+    return tile
+
+
+def eq_graph(sheet, scale):
+    panel = eq_slice(sheet, scale, 86, 17, 19)
+    panel.alpha_composite(eq_slice(sheet, scale, 0, 294, 19))
+    return panel.convert("RGB").resize((113, 19), Image.Resampling.BOX)
+
+
+def zero_contrast(graph):
+    """Contrast against both adjacent rows. A smooth gradient has no local peak."""
+    def strength(x):
+        above, mid, below = (graph.getpixel((x, y)) for y in (8, 9, 10))
+        return max(min(abs(a-m), abs(b-m)) if (a-m)*(b-m) > 0 else 0
+                   for a, m, b in zip(above, mid, below))
+    return sorted(strength(x) for x in range(113))[56]
+
+
+def check_eq_graph(classic, hd, scale):
+    ref = zero_contrast(eq_graph(classic, 1))
+    actual = zero_contrast(eq_graph(hd, scale))
+    print(f"[INFO] Fixed EQ row 9 contrast, classic {ref}, HD {actual}. Check PREAMP row 314 separately.")
+    if ref >= 12 and actual < ref / 2:
+        return "EQMAIN: fixed 0 dB row missing or weak with EQ off. Check panel y=26 and graph y=303."
+    if classic.height >= 315 and hd.height >= 315 * scale:
+        if eq_slice(classic, 1, 0, 314, 1).getbbox() and not eq_slice(hd, scale, 0, 314, 1).getbbox():
+            return "EQMAIN: empty movable PREAMP sprite at y=314."
+
+
+def region_paths(data):
+    """Read the four MacAmp paths, retaining polygon boundaries, point order and winding."""
+    paths = {}
+    section = None
+    for raw in data.decode("latin1").splitlines():
+        line = raw.split(";", 1)[0].split("#", 1)[0].strip().lower()
+        if line.startswith("[") and "]" in line:
+            section = line[1:line.index("]")].strip()
+            continue
+        if section not in ("normal", "windowshade", "equalizer", "equalizerws", "equalizerwindowshade"):
+            continue
+        key, _, value = line.partition("=")
+        if key.strip() == "numpoints":
+            paths.setdefault(section, {})["counts"] = [int(n) for n in value.split(",") if n.strip()]
+        elif key.strip() == "pointlist":
+            coords = paths.setdefault(section, {}).setdefault("coords", [])
+            coords.extend(map(float, value.replace(",", " ").split()))
+    alias = paths.pop("equalizerwindowshade", None)
+    if alias is not None:
+        paths.setdefault("equalizerws", alias)
+    for name, path in paths.items():
+        counts, coords = path.get("counts", []), path.get("coords", [])
+        if (not counts or min(counts) < 3 or len(coords) < 2*sum(counts)
+                or not all(map(math.isfinite, coords))):
+            raise ValueError(f"[{name}] invalid NumPoints or PointList ({counts}, {len(coords)} coordinates)")
+    return paths
+
+
+def check_regions(original, packaged):
+    """MacAmp concatenates repeated PointList entries and consumes only the declared vertices."""
+    source, actual = region_paths(original), region_paths(packaged)
+    errors = [f"Archive REGION.TXT missing [{name}]" for name in source.keys() - actual.keys()]
+    for name, path in actual.items():
+        counts = path["counts"]
+        extra = len(path["coords"]) - 2*sum(counts)
+        changed = path != source.get(name)
+        if extra and changed:
+            errors.append(f"Archive REGION.TXT [{name}] has {extra} unused coordinates")
+        status = "REVIEW" if changed or extra else "PASS"
+        detail = f", {extra} unused legacy coordinates" if extra else ""
+        print(f"[{status}] REGION.TXT [{name}] {len(counts)} polygons, {sum(counts)} vertices{detail}. Check alpha.md.")
+    return errors
 
 
 def main():
@@ -74,19 +157,18 @@ def main():
         else:
             print(f"[PASS] {target:14s}: 1x=({bw:3d}x{bh:3d}) -> {args.scale}x={im.size}")
 
-    # 1b. If region.txt defines shaped windows, verify true alpha=0 outer corners
-    reg_files = [f for f in os.listdir(args.orig_dir) if f.upper() == "REGION.TXT"]
-    if reg_files:
-        with open(os.path.join(args.orig_dir, reg_files[0]), errors="ignore") as region:
-            sections = {line.split(";", 1)[0].strip().lower() for line in region}
-        for section, sheet in [("[normal]", "MAIN.PNG"), ("[equalizer]", "EQMAIN.PNG")]:
-            if section in sections and sheet in hd_files:
-                im = Image.open(os.path.join(args.hd_dir, hd_files[sheet])).convert("RGBA")
-                a0 = im.getpixel((0, 0))[3]
-                if a0 != 0:
-                    errors.append(f"{sheet}: expected transparent alpha=0 corner (0,0) for {section}, got alpha={a0}")
+    if "EQMAIN.PNG" in hd_files and not errors:
+        decoded = Path(args.orig_dir) / "_decoded" / "EQMAIN_decoded.png"
+        if decoded.exists():
+            with Image.open(decoded) as classic, Image.open(Path(args.hd_dir) / hd_files["EQMAIN.PNG"]) as hd:
+                if classic.width >= 199 and classic.height >= 313:
+                    issue = check_eq_graph(classic, hd, args.scale)
+                    if issue:
+                        errors.append(issue)
                 else:
-                    print(f"[PASS] {sheet:14s}: true alpha=0 transparent corner verified for {section}")
+                    print("[REVIEW] Short EQMAIN. Inspect the MacAmp graph fallback.")
+        else:
+            print("[REVIEW] No decoded EQMAIN. Run inspect_wsz.py to compare the fixed 0 dB row.")
 
     # 2. Check GENEX 22 palette swatches if present
     genex_orig = os.path.join(args.orig_dir, "_decoded", "GENEX_decoded.png")
@@ -136,6 +218,13 @@ def main():
             errors.append("Archive has duplicate file names")
         resources = {fn.upper(): os.path.join(args.orig_dir, fn) for fn in os.listdir(args.orig_dir)
                      if fn.upper().endswith((".TXT", ".CUR", ".XML"))}
+        # A valid path can include (0,0). Only the assembled view can establish final alpha.
+        if "REGION.TXT" in names:
+            try:
+                original = Path(resources["REGION.TXT"]).read_bytes() if "REGION.TXT" in resources else b""
+                errors.extend(check_regions(original, zf.read(names["REGION.TXT"])))
+            except ValueError as exc:
+                errors.append(f"REGION.TXT: {exc}")
         if args.resources:
             for path in args.resources.iterdir():
                 if path.name.upper() in resources and path.is_file():

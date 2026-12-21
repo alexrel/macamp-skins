@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble the playlist, GEN (Library, plug-ins) and VIDEO windows from a skin's sheets the way MacAmp lays them
-out, at several sizes, and find the joins where the frame steps: a column (or row) that is steady on both sides of
-a join between two pieces but changes exactly at the join. Saves the assembled windows for a look.
+"""Assemble playlist, GEN (Library, plug-ins), MB and VIDEO windows from a skin's sheets the way MacAmp lays them
+out, at several sizes, and find colour or alpha jumps above the local gradient at sprite joins.
+Red marks jumps along a run. Amber marks transitions at rail ends and GEN title caps.
+Green marks non-opaque pixels inside the frame, including gaps away from joins.
+The -states pairs show normal controls on the left and their pressed patches on the right.
 
 usage: seam_check.py <sheet dir> <scale> <out dir>
   sheet dir: the skin's PNG/BMP sheets (an HD build's 4x/ folder, or a decoded classic with scale 1)
@@ -17,15 +19,17 @@ out.mkdir(parents=True, exist_ok=True)
 def sheet(name):
     for p in (src / f"{name}.png", src / f"{name}_decoded.png", src / f"{name}.bmp"):
         if p.exists():
-            return Image.open(p).convert("RGB")
+            return Image.open(p).convert("RGBA")
     return None
 
 
 class Window:
     def __init__(self, sheet_img, w, h):
         self.sheet, self.w, self.h = sheet_img, w, h
-        self.img = Image.new("RGB", (w * S, h * S), (255, 0, 255))
+        self.img = Image.new("RGBA", (w * S, h * S), "#252936")
         self.rects = []
+        self.title_ends = ()
+        self.rail_ends = (20, h-38)
 
     def put(self, sx, sy, sw, sh, x, y, w=None, crop_left=False):
         """Sprite (sx, sy, sw, sh) at (x, y), cut to width w (from the left, or keeping its right part)"""
@@ -50,31 +54,44 @@ class Window:
             self.rects.append((x, y, sw, h))
             y += sh
 
-    def px(self, x, y):
-        return self.img.getpixel((x * S + S // 2, y * S + S // 2))
-
     def steps(self):
-        """Pixels where the frame jumps exactly at a join between two pieces"""
+        """Check every exported pixel across a join. Report logical coordinates."""
+        def covered(px, py):
+            return any(x <= px < x + w and y <= py < y + h for x, y, w, h in self.rects)
+
+        def jump(a, b, c, d):
+            for p, q, r, s in zip(a, b, c, d):
+                edge = r - q
+                if abs(edge) <= 5:  # Ignore rounding in the export and resampling.
+                    continue
+                if abs(edge) > max(abs(q-p), abs(s-r)) + 5:
+                    return True
+                # A hairline that immediately returns to the surrounding ramp.
+                if abs(p-r) <= 5 or abs(q-s) <= 5:
+                    return True
+            return False
+
         found = set()
+        self.transitions = set()
+        px = self.img.load()
         for x, y, w, h in self.rects:
-            if x >= 2:  # vertical join at x: compare the 2 columns left with the 2 right, row by row
-                for j in range(y, y + h):
-                    a, b = self.px(x - 2, j), self.px(x - 1, j)
-                    c, d = self.px(x, j), self.px(min(x + 1, self.w - 1), j)
-                    if a == b and c == d and b != c:
-                        found.add((x, j))
-            if y >= 2:
-                for i in range(x, x + w):
-                    a, b = self.px(i, y - 2), self.px(i, y - 1)
-                    c, d = self.px(i, y), self.px(i, min(y + 1, self.h - 1))
-                    if a == b and c == d and b != c:
-                        found.add((i, y))
+            u, v = x*S, y*S
+            if 2 <= u < self.w*S-1:
+                for j in range(v, v+h*S):
+                    if covered(x-1, j//S) and jump(px[u-2,j], px[u-1,j], px[u,j], px[u+1,j]):
+                        target = self.transitions if x in self.title_ends and j < 20*S else found
+                        target.add((x, j//S))
+            if 2 <= v < self.h*S-1:
+                for i in range(u, u+w*S):
+                    if covered(i//S, y-1) and jump(px[i,v-2], px[i,v-1], px[i,v], px[i,v+1]):
+                        target = self.transitions if y in self.rail_ends else found
+                        target.add((i//S, y))
         return found
 
 
-def playlist(w, h):
-    win = Window(sheet("PLEDIT"), w, h)
-    title_x = round((w - 100) / 2)
+def playlist(w, h, img):
+    win = Window(img, w, h)
+    title_x = (w - 100 + 1) // 2
     win.put(0, 0, 25, 20, 0, 0)
     win.htile(127, 0, 25, 20, 25, title_x, 0)
     win.put(26, 0, 100, 20, title_x, 0)
@@ -88,10 +105,12 @@ def playlist(w, h):
     return win
 
 
-def gen(w, h, name="GEN"):
-    win = Window(sheet(name), w, h)
+def gen(w, h, img):
+    win = Window(img, w, h)
     title_w = 75
-    start = max(50, round((w - title_w) / 2))
+    start = max(50, (w - title_w + 1) // 2)
+    win.rail_ends = (20, h-38, h-14)
+    win.title_ends = (start, start + title_w)
     win.htile(4 * 26, 0, 25, 20, 25, start - 25, 0)
     win.put(26, 0, 25, 20, start - 25, 0)
     win.htile(52, 0, 25, 20, start, start + title_w, 0)
@@ -110,8 +129,8 @@ def gen(w, h, name="GEN"):
     return win
 
 
-def video(w, h, name="VIDEO"):
-    win = Window(sheet(name), w, h)
+def video(w, h, img):
+    win = Window(img, w, h)
     fill = (w - 150) // 2
     win.put(0, 0, 25, 20, 0, 0)
     win.htile(127, 0, 25, 20, 25, 25 + fill, 0)
@@ -126,16 +145,64 @@ def video(w, h, name="VIDEO"):
     return win
 
 
+def control_states(win, label):
+    """Place non-overlapping pressed patches over the actual toolbar and title."""
+    w, h = win.w, win.h
+    normal = win.img.copy()
+    pressed = normal.copy()
+
+    def patch(image, sx, sy, width, height, x, y):
+        tile = win.sheet.crop((sx*S, sy*S, (sx+width)*S, (sy+height)*S)).convert("RGBA")
+        # Match SkinLoader's colour keys. Leave blended fringes visible for inspection.
+        for i in range(tile.width):
+            for j in range(tile.height):
+                r, g, b, _ = tile.getpixel((i, j))
+                if (r >= 250 and g <= 5 and b >= 250) or (r <= 10 and (abs(g-198) <= 10 or g >= 245) and b >= 245):
+                    tile.putpixel((i, j), (0, 0, 0, 0))
+        image.alpha_composite(tile, (x*S, y*S))
+
+    if label == "playlist":
+        patch(pressed, 52, 42, 9, 9, w-11, 3)
+        patch(pressed, 62, 42, 9, 9, w-20, 3)
+        patch(normal, 52, 53, 8, 18, w-15, 20)
+        patch(pressed, 61, 53, 8, 18, w-15, 20)
+    else:
+        patch(pressed, 148, 42, 9, 9, w-11, 3)
+        if label in ("video", "mb"):
+            for i in range(5):
+                patch(pressed, 158+15*i, 42, 15, 18, 9+15*i, h-29)
+    pair = Image.new("RGBA", (2*w*S, h*S))
+    pair.paste(normal)
+    pair.paste(pressed, (w*S, 0))
+    pair.save(out / f"{label}-states.png")
+
+
 total = 0
-for label, make in (("playlist", playlist), ("gen", gen), ("video", video)):
-    for w, h in ((275, 116), (325, 174), (400, 203)):
-        try:
-            win = make(w, h)
-        except AttributeError:  # the skin has no such sheet
-            continue
-        steps = win.steps()
-        total += len(steps)
-        win.img.save(out / f"{label}-{w}x{h}.png")
-        where = sorted(steps)[:12]
-        print(f"{label:9s} {w}x{h}: {len(steps):4d} steps" + (f"  e.g. {where}" if steps else ""))
-print("seams clean" if total == 0 else f"{total} frame steps at piece joins: look at the saved windows")
+for label, make in (("playlist", playlist), ("gen", gen), ("video", video), ("mb", video)):
+    img = sheet("PLEDIT" if label == "playlist" else label.upper())
+    if img is None:
+        print(f"{label}: UNTESTED missing sheet. Check the MacAmp fallback.")
+        continue
+    for w, h in ((275, 116), (300, 145), (325, 174), (337, 161), (350, 174), (400, 203)):
+        win = make(w, h, img)
+        if w == 275:
+            control_states(win, label)
+        repeats = win.steps()
+        turns = win.transitions - repeats
+        total += len(repeats)
+        stem = f"{label}-{w}x{h}"
+        win.img.save(out / f"{stem}.png")
+        marked = win.img.copy()
+        # The content placeholder is opaque, so only the assembled frame contributes alpha gaps.
+        alpha = win.img.getchannel("A")
+        translucent = sum(alpha.histogram()[:-1])
+        if translucent:
+            marked.paste("#00ff66", (0, 0, *marked.size), alpha.point(lambda a: 255 if a < 255 else 0))
+        for x, y in repeats | turns:
+            color = "#ffab00" if (x, y) in turns else "#ff1744"
+            marked.paste(color, (x*S, y*S, (x+1)*S, (y+1)*S))
+        marked.save(out / f"{stem}-joins.png")
+        where = sorted(repeats)[:12]
+        print(f"{label:9s} {w}x{h}: {len(repeats):4d} steps, {len(turns)} transition points, {translucent} non-opaque pixels" +
+              (f"  e.g. {where}" if repeats else ""))
+print(f"{total} steps along repeating runs. Inspect the marked transitions and pressed states separately.")

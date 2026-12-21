@@ -6,11 +6,12 @@ stay sharp at 200% on Retina displays.
 
 ## Download
 
-Click a skin name below to download its `.msz` file. Open it in MacAmp or drop it on the player.
+**One skin** — Click a name in the [gallery](#skins) to download its `.msz` file. Open it in MacAmp
+or drop it on the player.
 
-To install several skins at once, download `MacAmp-HD-Skins.zip` from the
-[latest release](https://github.com/alexrel/macamp-skins/releases/latest), unzip it and double-click the
-`.macampplugin` inside. The release notes list the skins included in that pack.
+**Skin pack** — [Download MacAmp-HD-Skins.zip](https://github.com/alexrel/macamp-skins/releases/latest/download/MacAmp-HD-Skins.zip),
+unzip it and double-click `MacAmp HD Skins.macampplugin`. MacAmp already includes Base 2.91 HD, so the pack
+leaves it out. See the [release notes](https://github.com/alexrel/macamp-skins/releases/latest) for the full list.
 
 ## Skins
 
