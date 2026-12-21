@@ -24,6 +24,7 @@ EXPORT_SCALE = 4
 SKINS = {
     "base-2.91-hd": ("base-2.91.wsz", "MacAmp Base 2.91 Remaster HD"),
     "nucleo-nlog-hd": ("Nucleo_NLog_v102_.wsz", "Nucleo NLog Remaster HD"),
+    "neox-hd": ("NeoX.wsz", "NeoX Remaster HD"),
     "winamp5-classified-hd": ("Winamp5_Classified_v5.5.wsz", "Winamp 5 Classified Remaster HD"),
     "macamp-graphite-hd": ("base-2.91.wsz", "MacAmp Graphite"),  # our own skin: Base's places, the plug-in windows' look
     "macos8-platinum-hd": ("os8_amp_v1_5.wsz", "OS8 AMP Remaster HD"),
@@ -49,6 +50,10 @@ def build(port, key, out):
     decoded, = original.rglob("_decoded")
     skin_dir = HERE / "skins" / key
     builder, = skin_dir.glob("build*.py")
+    if key == "neox-hd":
+        # NeoX uses the FigCraft CLI and exports four editable mask frames alongside the skin sheets.
+        subprocess.run([sys.executable, builder, classic(source), stage], check=True)
+        return
     spec = importlib.util.spec_from_file_location(key, builder)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

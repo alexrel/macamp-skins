@@ -1,0 +1,9 @@
+[Text]
+Normal=#859385
+Current=#A8B3A8
+NormalBG=#606960
+SelectedBG=#484F48
+Font=Verdana
+MbFG=#91A191
+MbBG=#606960
+GenTitleY=7

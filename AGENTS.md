@@ -77,6 +77,7 @@ _staging*/           build and audit output (gitignored)
 | `float-hd` | done | MacAmp Float Orbit and MacAmp Float Air, original MacAmp designs |
 | `winamp5-classified-hd` | done | in README |
 | `nucleo-nlog-hd` | done | in README |
+| `neox-hd` | done | Neo X by Tonny Hart |
 | `macos8-platinum-hd` | later: needs a single 4× `.msz` (2× and 3× today); its builder still writes to old scratch paths | OS8 AMP v1.5 by DeeLight, after The Mad Yeti's OS8 AMP |
 
 Only finished skins are in git: the in-progress folders are listed in `.git/info/exclude` (local) and stay untracked.
