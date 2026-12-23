@@ -2265,8 +2265,8 @@ def draw_pledit_lcd_box(x=128.0, y=78.0, w=98.0, h=26.5, time_text=None):
     parts.append(draw_chiseled_mini_transport(x + 3.2, y + 19.8))
     # Chiseled 3D colon ':' at right of mini-transport bar
     for cy_dot in (y + 17.7, y + 20.7):
-        parts.append(f'<rect x="{x + 82.75:.2f}" y="{cy_dot - 0.25:.2f}" width="1.15" height="1.15" rx="0.2" fill="#fffdf6" opacity="0.9"/>')
-        parts.append(f'<rect x="{x + 83.05:.2f}" y="{cy_dot:.2f}" width="1.15" height="1.15" rx="0.2" fill="#7e6234"/>')
+        parts.append(f'<rect x="{x + 81.75:.2f}" y="{cy_dot - 0.25:.2f}" width="1.15" height="1.15" rx="0.2" fill="#fffdf6" opacity="0.9"/>')
+        parts.append(f'<rect x="{x + 82.05:.2f}" y="{cy_dot:.2f}" width="1.15" height="1.15" rx="0.2" fill="#7e6234"/>')
     return "\n  ".join(parts)
 
 

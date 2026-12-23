@@ -889,9 +889,9 @@ def titlebar_strip_svg(x, y, title, active=True, is_shade=False):
         out.append(gold_rail_svg(64, TITLE_RAIL_Y, 13, active))
         out.append(main_shade_well_svg(79, 4, 38))
         out.append(gold_rail_svg(119, TITLE_RAIL_Y, 6, active))
-        out.append(main_shade_well_svg(127, 4, 30))
-        out.append('<rect x="141" y="5.5" width="1.2" height="1.2" fill="#00fc00"/>')
-        out.append('<rect x="141" y="7.5" width="1.2" height="1.2" fill="#00fc00"/>')
+        out.append(main_shade_well_svg(125, 4, 33))
+        out.append('<rect x="144.5" y="5.5" width="1.2" height="1.2" fill="#00fc00"/>')
+        out.append('<rect x="144.5" y="7.5" width="1.2" height="1.2" fill="#00fc00"/>')
         out.append(gold_rail_svg(159, TITLE_RAIL_Y, 5, active))
         out.append(mini_gold_transport_svg(169, 4, active=active))  # the original's x 196, row 33 of TITLEBAR
         out.append(main_shade_well_svg(226, 4, 17, seek=True))
@@ -1711,8 +1711,8 @@ def build_pledit_svg():
         inset_box_svg(131, 80, 92, 10, "#000000"),
         mini_gold_transport_svg(132, 95, active=True),
         inset_box_svg(189, 94, 34, 8, "#000000"),
-        '<rect x="208" y="96.5" width="1.2" height="1.2" fill="#00fc00"/>',
-        '<rect x="208" y="99.0" width="1.2" height="1.2" fill="#00fc00"/>',
+        '<rect x="209.5" y="96.5" width="1.2" height="1.2" fill="#00fc00"/>',
+        '<rect x="209.5" y="99.0" width="1.2" height="1.2" fill="#00fc00"/>',
         pl_menu_btn_svg(232, 80, "LIST", "OPTS"),
         pl_vertical_tab_svg(229, 80, 18),
         # Tiny scroll arrows (x=261)

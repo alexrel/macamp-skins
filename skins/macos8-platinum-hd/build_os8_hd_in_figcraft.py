@@ -747,7 +747,7 @@ def build_titlebar_svg():
         parts.append(ink("TITLEBAR", (48, sy + 2, 90, sy + 12), not_face))
         # Black LCD wells for marquee, time, and mini-transport icons
         parts.append(f'<rect x="108" y="{sy + 2.5}" width="40" height="9" fill="#000000" stroke="#ffffff" stroke-width="0.6"/>')
-        parts.append(f'<rect x="155" y="{sy + 2.5}" width="32" height="9" fill="#000000" stroke="#ffffff" stroke-width="0.6"/>')
+        parts.append(f'<rect x="152.7" y="{sy + 2.5}" width="32.6" height="9" fill="#000000" stroke="#ffffff" stroke-width="0.6"/>')
         parts.append(f'<rect x="171" y="{sy + 5.0}" width="1.5" height="1.5" fill="#7c7ce8"/><rect x="171" y="{sy + 8.0}" width="1.5" height="1.5" fill="#7c7ce8"/>')
         parts.append(f'<rect x="195" y="{sy + 2.5}" width="57" height="9" fill="#000000" stroke="#ffffff" stroke-width="0.6"/>')
         # Periwinkle mini-transport icons
